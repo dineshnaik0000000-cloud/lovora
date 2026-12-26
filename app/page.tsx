@@ -1,13 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowDown, ArrowRight, AudioLines, Camera, Check, Heart, Images, LockKeyhole, Sparkles, WandSparkles } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { ArrowDown, ArrowRight, AudioLines, Camera, Heart, LockKeyhole, Sparkles, WandSparkles } from 'lucide-react';
 import MuseumScene from '@/components/MuseumScene';
 
 export default function Home() {
   const [musicOn, setMusicOn] = useState(false);
-  const [showPreview, setShowPreview] = useState(false);
 
   return (
     <main>
@@ -57,9 +55,7 @@ export default function Home() {
 
       <section className="how-section" id="how"><div className="shell how-inner"><div><div className="eyebrow"><Heart size={14}/> MADE BY YOU</div><h2>From your camera roll<br/>to <em>their favourite place.</em></h2><p className="how-lead">No design skills needed. Just bring the photos and the feeling.</p><a href="#create" className="button button-primary">Make it yours <ArrowRight size={17}/></a></div><div className="steps"><div className="step"><b>01</b><div><h3>Add your story</h3><p>Names, a special date, photos and the message you want to say.</p></div><Camera/></div><div className="step"><b>02</b><div><h3>Make it magical</h3><p>Choose your avatars, arrange memories and preview your museum.</p></div><WandSparkles/></div><div className="step"><b>03</b><div><h3>Send the surprise</h3><p>Publish your private link and share a little universe with them.</p></div><Heart/></div></div></div></section>
 
-      <section className="create-section shell" id="create"><div className="create-card"><div className="create-orbit"/><div className="eyebrow"><Sparkles size={14}/> YOUR UNIVERSE IS WAITING</div><h2>Make a little space<br/>for <em>your kind of forever.</em></h2><p>Start with a few photos. We'll help you turn them into a memory worth revisiting.</p><button className="button button-light" onClick={() => setShowPreview(true)}>Start creating <ArrowRight size={17}/></button><div className="price-line"><LockKeyhole size={13}/> One-time price · ₹50 per published museum</div></div></section>
-
-      {showPreview && <div className="modal-backdrop" role="dialog" aria-modal="true"><motion.div initial={{opacity:0, y:18}} animate={{opacity:1,y:0}} className="starter-modal"><button className="modal-close" onClick={() => setShowPreview(false)}>×</button><div className="eyebrow"><Sparkles size={14}/> CREATOR STUDIO PREVIEW</div><h2>Your story starts here.</h2><p>The next build step is the real creation flow: names, photo uploads, avatar selection and memory captions. This starter currently demonstrates the landing page and interactive 3D museum scene.</p><div className="modal-checks"><span><Check size={15}/> Landing page</span><span><Check size={15}/> 3D museum prototype</span><span><Check size={15}/> Responsive layout</span></div><button className="button button-primary" onClick={() => setShowPreview(false)}>Got it <ArrowRight size={16}/></button></motion.div></div>}
+      <section className="create-section shell" id="create"><div className="create-card"><div className="create-orbit"/><div className="eyebrow"><Sparkles size={14}/> YOUR UNIVERSE IS WAITING</div><h2>Make a little space<br/>for <em>your kind of forever.</em></h2><p>Start with a few photos. We'll help you turn them into a memory worth revisiting.</p><a className="button button-light" href="/create">Start creating <ArrowRight size={17}/></a><div className="price-line"><LockKeyhole size={13}/> One-time price · ₹30 per published museum</div></div></section>
 
       <footer className="footer shell"><a className="brand" href="#top"><span className="brand-mark"><Heart size={15} fill="currentColor"/></span> LOVORA</a><span>Made of memories, orbiting forever. ✦</span><span>© 2026 LOVORA</span></footer>
     </main>

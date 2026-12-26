@@ -31,3 +31,8 @@ Open http://localhost:3000.
 3. Third-person movement, joystick, collision and touch controls.
 4. Supabase schema/storage and private museum drafts.
 5. Razorpay order creation, server-side verification and webhook publishing.
+
+
+## Creator Studio (first build)
+
+Open `/create` or click **Start creating** on the landing page. The first Creator Studio step supports names, a special date, up to 8 local photo previews, an opening note, a browser-local draft, and a preview modal. This is a front-end prototype: drafts are stored only in the current browser, photo files are not uploaded to a server, and there is no account, payment, permanent publishing, or share-link backend yet.
