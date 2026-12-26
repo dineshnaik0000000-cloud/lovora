@@ -1,2 +1,33 @@
-# lovora
-A universe of love – Create magical personalized 3D love museums.
+# LOVORA — starter project
+
+A Next.js 14 + React Three Fiber starter for LOVORA, featuring the Our Love Museum experience.
+
+## Included in this first build
+- Responsive romantic-galaxy landing page
+- Interactive 3D museum scene (orbit camera, portal, sample memory frames, two placeholder avatars)
+- Five room concept section
+- Creator-studio preview modal
+- Mobile-friendly layout
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000.
+
+## Important prototype notes
+- The two figures in the 3D scene are placeholder geometric characters, not photo-generated avatars yet.
+- The museum controls currently use orbit/drag camera interaction. Third-person walking controls are the next implementation milestone.
+- Music is not bundled. Add an appropriately licensed instrumental audio file and wire it to the sound control before launch.
+- Photo upload, AI avatar generation, database persistence, authentication, payment, and publishing are not implemented in this starter.
+- The planned price is ₹50 per published museum; validate AI, storage, hosting, and payment costs before selling.
+
+## Next milestones
+1. Creator form and secure photo upload.
+2. Character model generation and GLB loading.
+3. Third-person movement, joystick, collision and touch controls.
+4. Supabase schema/storage and private museum drafts.
+5. Razorpay order creation, server-side verification and webhook publishing.
