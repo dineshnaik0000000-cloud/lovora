@@ -210,6 +210,25 @@ function Architecture() {
   </>;
 }
 
+function PhotoSurface({ src }: { src: string }) {
+  const texture = useTexture(src);
+  return <mesh position={[0, 0, 0.105]}><planeGeometry args={[1.48, 1.72]}/><meshBasicMaterial map={texture}/></mesh>;
+}
+
+function BeginningPhotoFrame({ src, index, position }: { src?: string; index: number; position: [number, number, number] }) {
+  return <group position={position}>
+    <mesh castShadow><boxGeometry args={[1.9, 2.25, 0.22]}/><meshStandardMaterial color="#c99a55" metalness={0.82} roughness={0.2}/></mesh>
+    <mesh position={[0, 0, 0.12]}><boxGeometry args={[1.72, 2.07, 0.035]}/><meshStandardMaterial color="#29152f" emissive="#6c315f" emissiveIntensity={0.42}/></mesh>
+    {src ? <PhotoSurface src={src}/> : <group position={[0,0,0.15]}>
+      <mesh><planeGeometry args={[1.48,1.72]}/><meshStandardMaterial color="#4a2852" emissive="#9b4c91" emissiveIntensity={0.35}/></mesh>
+      <mesh position={[0,0.12,0.015]}><torusGeometry args={[0.32,0.035,10,48]}/><meshStandardMaterial color="#f2c6df" emissive="#e88bc4" emissiveIntensity={1.2}/></mesh>
+      <Text position={[0,-0.55,0.025]} fontSize={0.13} color="#ffe9f7" anchorX="center">ADD PHOTO {index}</Text>
+    </group>}
+    <Text position={[0,-1.22,0.18]} fontSize={0.12} color="#ffe6c6" anchorX="center" letterSpacing={0.08}>OUR FIRST MEMORY</Text>
+    <pointLight position={[0,0,0.65]} color="#ffc4e7" intensity={2.2} distance={4}/>
+  </group>;
+}
+
 function EntranceRoom() {
   const arch = useRef<THREE.Mesh>(null);
   const heart = useRef<THREE.Mesh>(null);
@@ -222,7 +241,7 @@ function EntranceRoom() {
   return <group>
     {/* Grand arrival runway */}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.045, -5.2]}>
-      <planeGeometry args={[7.2, 15]}/>
+      <planeGeometry args={[13.5, 19]}/>
       <meshStandardMaterial color="#211332" metalness={0.62} roughness={0.24} emissive="#351653" emissiveIntensity={0.35}/>
     </mesh>
     {[-1.9, 1.9].map((x) => <group key={x} position={[x, 0.02, -5.2]}>
@@ -240,7 +259,7 @@ function EntranceRoom() {
       <Sparkles count={75} scale={[7, 7, 1]} size={3} speed={0.5} color="#f3c9ff"/>
     </group>
     {/* Tall illuminated columns */}
-    {[-4.25, 4.25].map((x) => <group key={x} position={[x, 0, -5.7]}>
+    {[-6.3, 6.3].map((x) => <group key={x} position={[x, 0, -5.7]}>
       <mesh position={[0, 1.85, 0]}><cylinderGeometry args={[0.22, 0.34, 3.7, 24]}/><meshStandardMaterial color="#39244f" metalness={0.78} roughness={0.2}/></mesh>
       <mesh position={[0, 3.75, 0]}><cylinderGeometry args={[0.42, 0.42, 0.16, 32]}/><meshStandardMaterial color="#d9a2ff" emissive="#a34dff" emissiveIntensity={2.4}/></mesh>
       <mesh position={[0, 0.08, 0]}><cylinderGeometry args={[0.52, 0.52, 0.18, 32]}/><meshStandardMaterial color="#a66bd1" metalness={0.7} roughness={0.25}/></mesh>
@@ -275,7 +294,7 @@ function World({ activeRoom, photos, joystick }: { activeRoom: number; photos: s
     <pointLight position={[0, 8, 0]} intensity={38} color="#a96cff" distance={34}/><pointLight position={[-9, 4, -5]} intensity={20} color="#ff7fc7" distance={18}/><pointLight position={[9, 4, -5]} intensity={20} color="#729cff" distance={18}/>
     <Stars radius={75} depth={50} count={3600} factor={3.5} saturation={0.45} fade speed={0.45}/><Sparkles count={150} scale={[28, 12, 28]} size={2.2} speed={0.25} color="#d9c0ff"/>
     <Architecture/>
-    {activeRoom === 0 && <EntranceRoom/>}
+    {activeRoom === 0 && <><EntranceRoom/><group><BeginningPhotoFrame index={1} src={photos[0]} position={[-4.15, 2.15, -3.2]}/><BeginningPhotoFrame index={2} src={photos[1]} position={[4.15, 2.15, -3.2]}/></group></>}
     {roomPositions.map((position, i) => <Portal key={roomLabels[i]} position={[position[0], 2.25, position[2] - (i === 0 ? 5.8 : 0)]} label={roomLabels[i]} color={roomColors[i]} active={activeRoom === i}/>)}
     {activeRoom === 1 && visiblePhotos.map((src, i) => <MemoryFrame key={`${i}-${src.slice(0, 24)}`} src={src} index={i} total={visiblePhotos.length}/>) }
     <Float speed={1.1} rotationIntensity={0.45} floatIntensity={0.7}><mesh position={[-4.2, 4.1, -5]}><icosahedronGeometry args={[0.58, 1]}/><meshStandardMaterial color="#a77ad8" emissive="#673c9b" emissiveIntensity={1.6} metalness={0.5}/></mesh></Float>
