@@ -2,11 +2,13 @@
 
 import { ChangeEvent, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, CalendarDays, Camera, Check, Heart, ImagePlus, Sparkles, Trash2, Upload } from 'lucide-react';
 
 type Photo = { id: string; name: string; url: string };
 
 export default function CreateMuseum() {
+  const router = useRouter();
   const [yourName, setYourName] = useState('');
   const [partnerName, setPartnerName] = useState('');
   const [specialDate, setSpecialDate] = useState('');
@@ -31,6 +33,29 @@ export default function CreateMuseum() {
   function saveDraft() {
     try { localStorage.setItem('lovora-museum-draft', JSON.stringify({ yourName, partnerName, specialDate, openingNote, photoNames: photos.map((photo) => photo.name) })); } catch { /* storage may be unavailable */ }
     setSaved(true);
+  }
+
+  async function enterMuseum() {
+    const imageData = await Promise.all(photos.map(async (photo) => {
+      const blob = await fetch(photo.url).then((response) => response.blob());
+      const bitmap = await createImageBitmap(blob);
+      const scale = Math.min(1, 1100 / bitmap.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      const context = canvas.getContext('2d');
+      if (!context) return '';
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      return canvas.toDataURL('image/jpeg', 0.68);
+    }));
+    const museumData = { yourName, partnerName, specialDate, openingNote, photos: imageData.filter(Boolean) };
+    try {
+      localStorage.setItem('lovora-museum-preview', JSON.stringify(museumData));
+      router.push('/museum');
+    } catch {
+      alert('Your photos are too large for this browser preview. Please remove a few photos or upload smaller images, then try again.');
+    }
   }
 
   return <main className="creator-page">
@@ -69,6 +94,6 @@ export default function CreateMuseum() {
         </aside>
       </div>
     </div>
-    {showPreview && <div className="modal-backdrop" role="dialog" aria-modal="true"><div className="story-modal"><button className="modal-close" onClick={()=>setShowPreview(false)} aria-label="Close">×</button><div className="eyebrow"><Sparkles size={14}/> YOUR FIRST PREVIEW</div><h2>{coupleTitle}</h2><p>{openingNote}</p>{photos.length > 0 && <div className="story-modal-photos">{photos.map((photo)=><img key={photo.id} src={photo.url} alt={photo.name}/>)}</div>}<div className="modal-next-note"><Check size={16}/> Your first details are ready. Next we'll build the memory rooms and 3D couple experience.</div><button className="button button-primary" onClick={()=>setShowPreview(false)}>Back to editing <ArrowRight size={16}/></button></div></div>}
+    {showPreview && <div className="modal-backdrop" role="dialog" aria-modal="true"><div className="story-modal"><button className="modal-close" onClick={()=>setShowPreview(false)} aria-label="Close">×</button><div className="eyebrow"><Sparkles size={14}/> YOUR FIRST PREVIEW</div><h2>{coupleTitle}</h2><p>{openingNote}</p>{photos.length > 0 && <div className="story-modal-photos">{photos.map((photo)=><img key={photo.id} src={photo.url} alt={photo.name}/>)}</div>}<div className="modal-next-note"><Check size={16}/> Your first details are ready. Step inside your magical galaxy museum.</div><div className="story-modal-actions"><button className="button button-primary" onClick={enterMuseum}>Enter our museum <ArrowRight size={16}/></button><button className="save-draft" onClick={()=>setShowPreview(false)}>Back to editing</button></div></div></div>}
   </main>;
 }

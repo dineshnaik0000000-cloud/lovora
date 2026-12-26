@@ -36,3 +36,10 @@ Open http://localhost:3000.
 ## Creator Studio (first build)
 
 Open `/create` or click **Start creating** on the landing page. The first Creator Studio step supports names, a special date, up to 8 local photo previews, an opening note, a browser-local draft, and a preview modal. This is a front-end prototype: drafts are stored only in the current browser, photo files are not uploaded to a server, and there is no account, payment, permanent publishing, or share-link backend yet.
+
+
+## Interactive museum preview (new)
+
+After filling in the Creator Studio and opening the preview modal, choose **Enter our museum**. The app compresses the selected photos in the browser, stores the preview data in this browser's local storage, and opens `/museum`. The museum includes a Three.js galaxy scene, stylized placeholder couple avatars, five selectable story rooms, a photo-memory strip, a love-words room, and an opening-note letter. Use WASD or the arrow keys to move the couple; use the room tabs to travel between rooms.
+
+This remains a local preview only. The avatars are stylized placeholders, not AI-generated likenesses. Music playback, account login, cloud photo storage, private share links, permanent publishing, and ₹30 payment processing are not implemented. Browser storage may fail if the selected images exceed the browser's storage quota.
