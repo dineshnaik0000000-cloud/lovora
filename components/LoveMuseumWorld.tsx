@@ -2,7 +2,7 @@
 
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Float, Stars, Text, Sparkles, MeshReflectorMaterial, useTexture } from '@react-three/drei';
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 const roomPositions: [number, number, number][] = [[0, 0, -1], [-5.5, 0, -4.5], [5.5, 0, -4.5], [-5.5, 0, 4.5], [5.5, 0, 4.5]];
@@ -84,7 +84,7 @@ function RoyalCharacter({ type }: { type: 'prince' | 'princess' }) {
   </group>;
 }
 
-function Couple({ activeRoom }: { activeRoom: number }) {
+function Couple({ activeRoom, joystick }: { activeRoom: number; joystick: React.MutableRefObject<{ x: number; y: number }> }) {
   const group = useRef<THREE.Group>(null);
   const leftArm = useRef<THREE.Group>(null);
   const rightArm = useRef<THREE.Group>(null);
@@ -104,13 +104,16 @@ function Couple({ activeRoom }: { activeRoom: number }) {
   useFrame(({ camera }, delta) => {
     if (!group.current) return;
     const k = keys.current;
-    const moving = !!(k.w || k.s || k.a || k.d || k.arrowup || k.arrowdown || k.arrowleft || k.arrowright);
+    const joy = joystick.current;
+    const joyMoving = Math.hypot(joy.x, joy.y) > 0.12;
+    const moving = !!(k.w || k.s || k.a || k.d || k.arrowup || k.arrowdown || k.arrowleft || k.arrowright) || joyMoving;
     if (moving) {
       const speed = 3.2 * delta;
-      if (k.w || k.arrowup) group.current.position.z -= speed;
-      if (k.s || k.arrowdown) group.current.position.z += speed;
-      if (k.a || k.arrowleft) group.current.position.x -= speed;
-      if (k.d || k.arrowright) group.current.position.x += speed;
+      const forward = (k.w || k.arrowup ? 1 : 0) - (k.s || k.arrowdown ? 1 : 0) - joy.y;
+      const sideways = (k.d || k.arrowright ? 1 : 0) - (k.a || k.arrowleft ? 1 : 0) + joy.x;
+      group.current.position.z -= forward * speed;
+      group.current.position.x += sideways * speed;
+      if (Math.abs(forward) + Math.abs(sideways) > 0.1) group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, Math.atan2(sideways, -forward), 8, delta);
       group.current.position.x = THREE.MathUtils.clamp(group.current.position.x, -10, 10);
       group.current.position.z = THREE.MathUtils.clamp(group.current.position.z, -9, 9);
     } else {
@@ -264,7 +267,7 @@ function EntranceRoom() {
   </group>;
 }
 
-function World({ activeRoom, photos }: { activeRoom: number; photos: string[] }) {
+function World({ activeRoom, photos, joystick }: { activeRoom: number; photos: string[]; joystick: React.MutableRefObject<{ x: number; y: number }> }) {
   const visiblePhotos = useMemo(() => photos.slice(0, 5), [photos]);
   return <>
     <color attach="background" args={['#070511']}/><fog attach="fog" args={['#070511', 18, 42]}/>
@@ -278,10 +281,32 @@ function World({ activeRoom, photos }: { activeRoom: number; photos: string[] })
     <Float speed={1.1} rotationIntensity={0.45} floatIntensity={0.7}><mesh position={[-4.2, 4.1, -5]}><icosahedronGeometry args={[0.58, 1]}/><meshStandardMaterial color="#a77ad8" emissive="#673c9b" emissiveIntensity={1.6} metalness={0.5}/></mesh></Float>
     <Float speed={1.4} rotationIntensity={0.5} floatIntensity={0.75}><mesh position={[4.8, 3.7, 4]}><dodecahedronGeometry args={[0.55, 0]}/><meshStandardMaterial color="#d77fb5" emissive="#7b326b" emissiveIntensity={1.5}/></mesh></Float>
     <Float speed={0.8} rotationIntensity={0.25} floatIntensity={0.6}><mesh position={[0, 5.6, -9]}><octahedronGeometry args={[0.65, 0]}/><meshStandardMaterial color="#88aaff" emissive="#385aaf" emissiveIntensity={1.5}/></mesh></Float>
-    <Couple activeRoom={activeRoom}/>
+    <Couple activeRoom={activeRoom} joystick={joystick}/>
   </>;
 }
 
 export default function LoveMuseumWorld({ activeRoom, photos = [] }: { activeRoom: number; photos?: string[] }) {
-  return <div className="love-world-canvas"><Canvas camera={{ position: [0, 4.2, 10], fov: 49 }} dpr={[1, 1.5]} shadows gl={{ antialias: true, powerPreference: 'high-performance' }}><World activeRoom={activeRoom} photos={photos}/></Canvas></div>;
+  const joystick = useRef({ x: 0, y: 0 });
+  const [knob, setKnob] = useState({ x: 0, y: 0 });
+  const updateJoystick = (event: React.PointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const radius = rect.width * 0.34;
+    const dx = event.clientX - (rect.left + rect.width / 2);
+    const dy = event.clientY - (rect.top + rect.height / 2);
+    const length = Math.hypot(dx, dy) || 1;
+    const scale = Math.min(1, radius / length);
+    const x = (dx * scale) / radius;
+    const y = (dy * scale) / radius;
+    joystick.current = { x, y };
+    setKnob({ x: x * radius, y: y * radius });
+  };
+  const releaseJoystick = () => { joystick.current = { x: 0, y: 0 }; setKnob({ x: 0, y: 0 }); };
+  return <div className="love-world-canvas" style={{ position: 'relative', touchAction: 'none' }}>
+    <Canvas camera={{ position: [0, 4.2, 10], fov: 49 }} dpr={[1, 1.5]} shadows gl={{ antialias: true, powerPreference: 'high-performance' }}><World activeRoom={activeRoom} photos={photos} joystick={joystick}/></Canvas>
+    <div aria-label="Movement joystick" style={{ position: 'absolute', left: 22, bottom: 24, width: 116, height: 116, borderRadius: 999, background: 'rgba(22,12,40,0.48)', border: '1px solid rgba(235,190,255,0.55)', boxShadow: '0 0 24px rgba(183,105,255,0.22)', display: 'grid', placeItems: 'center', touchAction: 'none', userSelect: 'none' }} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); updateJoystick(e); }} onPointerMove={(e) => { if (e.buttons > 0) updateJoystick(e); }} onPointerUp={releaseJoystick} onPointerCancel={releaseJoystick}>
+      <div style={{ position: 'absolute', width: 76, height: 76, borderRadius: 999, border: '1px solid rgba(255,255,255,0.16)' }}/>
+      <div style={{ width: 48, height: 48, borderRadius: 999, background: 'linear-gradient(145deg,#f4d7ff,#a76bda)', border: '2px solid rgba(255,255,255,0.8)', boxShadow: '0 3px 16px rgba(0,0,0,0.4)', transform: `translate(${knob.x}px, ${knob.y}px)`, pointerEvents: 'none' }}/>
+    </div>
+    <div style={{ position: 'absolute', left: 25, bottom: 8, color: '#f4dfff', fontSize: 10, letterSpacing: 1.5, textShadow: '0 1px 5px #000', pointerEvents: 'none' }}>MOVE</div>
+  </div>;
 }
