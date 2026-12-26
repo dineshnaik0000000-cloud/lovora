@@ -210,25 +210,6 @@ function Architecture() {
   </>;
 }
 
-function PhotoSurface({ src }: { src: string }) {
-  const texture = useTexture(src);
-  return <mesh position={[0, 0, 0.105]}><planeGeometry args={[1.48, 1.72]}/><meshBasicMaterial map={texture}/></mesh>;
-}
-
-function BeginningPhotoFrame({ src, index, position }: { src?: string; index: number; position: [number, number, number] }) {
-  return <group position={position}>
-    <mesh castShadow><boxGeometry args={[1.9, 2.25, 0.22]}/><meshStandardMaterial color="#c99a55" metalness={0.82} roughness={0.2}/></mesh>
-    <mesh position={[0, 0, 0.12]}><boxGeometry args={[1.72, 2.07, 0.035]}/><meshStandardMaterial color="#29152f" emissive="#6c315f" emissiveIntensity={0.42}/></mesh>
-    {src ? <PhotoSurface src={src}/> : <group position={[0,0,0.15]}>
-      <mesh><planeGeometry args={[1.48,1.72]}/><meshStandardMaterial color="#4a2852" emissive="#9b4c91" emissiveIntensity={0.35}/></mesh>
-      <mesh position={[0,0.12,0.015]}><torusGeometry args={[0.32,0.035,10,48]}/><meshStandardMaterial color="#f2c6df" emissive="#e88bc4" emissiveIntensity={1.2}/></mesh>
-      <Text position={[0,-0.55,0.025]} fontSize={0.13} color="#ffe9f7" anchorX="center">ADD PHOTO {index}</Text>
-    </group>}
-    <Text position={[0,-1.22,0.18]} fontSize={0.12} color="#ffe6c6" anchorX="center" letterSpacing={0.08}>OUR FIRST MEMORY</Text>
-    <pointLight position={[0,0,0.65]} color="#ffc4e7" intensity={2.2} distance={4}/>
-  </group>;
-}
-
 function EntranceRoom() {
   const arch = useRef<THREE.Mesh>(null);
   const heart = useRef<THREE.Mesh>(null);
@@ -241,7 +222,7 @@ function EntranceRoom() {
   return <group>
     {/* Grand arrival runway */}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.045, -5.2]}>
-      <planeGeometry args={[13.5, 19]}/>
+      <planeGeometry args={[7.2, 15]}/>
       <meshStandardMaterial color="#211332" metalness={0.62} roughness={0.24} emissive="#351653" emissiveIntensity={0.35}/>
     </mesh>
     {[-1.9, 1.9].map((x) => <group key={x} position={[x, 0.02, -5.2]}>
@@ -259,7 +240,7 @@ function EntranceRoom() {
       <Sparkles count={75} scale={[7, 7, 1]} size={3} speed={0.5} color="#f3c9ff"/>
     </group>
     {/* Tall illuminated columns */}
-    {[-6.3, 6.3].map((x) => <group key={x} position={[x, 0, -5.7]}>
+    {[-4.25, 4.25].map((x) => <group key={x} position={[x, 0, -5.7]}>
       <mesh position={[0, 1.85, 0]}><cylinderGeometry args={[0.22, 0.34, 3.7, 24]}/><meshStandardMaterial color="#39244f" metalness={0.78} roughness={0.2}/></mesh>
       <mesh position={[0, 3.75, 0]}><cylinderGeometry args={[0.42, 0.42, 0.16, 32]}/><meshStandardMaterial color="#d9a2ff" emissive="#a34dff" emissiveIntensity={2.4}/></mesh>
       <mesh position={[0, 0.08, 0]}><cylinderGeometry args={[0.52, 0.52, 0.18, 32]}/><meshStandardMaterial color="#a66bd1" metalness={0.7} roughness={0.25}/></mesh>
@@ -286,6 +267,84 @@ function EntranceRoom() {
   </group>;
 }
 
+
+function UploadedPhoto({ src }: { src: string }) {
+  const texture = useTexture(src);
+  return <mesh position={[0, 0, 0.13]}>
+    <planeGeometry args={[1.72, 2.08]} />
+    <meshBasicMaterial map={texture} toneMapped={false} />
+  </mesh>;
+}
+
+function BeginningPhotoFrame({ x, src, number }: { x: number; src?: string; number: number }) {
+  return <group position={[x, 3.05, -10.72]}>
+    <mesh position={[0, 0, -0.08]}><boxGeometry args={[2.25, 2.75, 0.28]} /><meshStandardMaterial color="#4a254d" metalness={0.72} roughness={0.24} /></mesh>
+    <mesh position={[0, 0, 0.08]}><boxGeometry args={[2.08, 2.58, 0.12]} /><meshStandardMaterial color="#e8c47c" metalness={0.86} roughness={0.2} /></mesh>
+    <mesh position={[0, 0, 0.15]}><boxGeometry args={[1.82, 2.32, 0.06]} /><meshStandardMaterial color="#25162e" roughness={0.45} /></mesh>
+    {src ? <UploadedPhoto src={src} /> : <group position={[0, 0, 0.13]}>
+      <mesh><planeGeometry args={[1.72, 2.08]} /><meshBasicMaterial color={number === 1 ? '#9b648f' : '#625b9e'} /></mesh>
+      <mesh position={[0, 0.2, 0.015]}><torusGeometry args={[0.38, 0.045, 10, 48]} /><meshBasicMaterial color="#ffd9f0" /></mesh>
+      <mesh position={[0, 0.2, 0.02]}><sphereGeometry args={[0.19, 24, 20]} /><meshBasicMaterial color="#ffb9df" /></mesh>
+      <Text position={[0, -0.62, 0.03]} fontSize={0.13} color="#fff0fa" anchorX="center">YOUR PHOTO {number}</Text>
+    </group>}
+    <Text position={[0, -1.55, 0.2]} fontSize={0.16} color="#ffe6bd" anchorX="center" letterSpacing={0.1}>OUR FIRST MEMORY</Text>
+    <pointLight position={[0, 0, 0.7]} color="#ffb9e8" intensity={2.2} distance={4} />
+  </group>;
+}
+
+function BeginningRoom({ photos }: { photos: string[] }) {
+  const chandelier = useRef<THREE.Group>(null);
+  useFrame((_, delta) => { if (chandelier.current) chandelier.current.rotation.y += delta * 0.08; });
+  return <group>
+    {/* Large enclosed gallery: 22 wide x 24 deep, with a high ceiling */}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 0]} receiveShadow>
+      <planeGeometry args={[22, 24]} />
+      <meshStandardMaterial color="#21152d" metalness={0.42} roughness={0.3} />
+    </mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.095, 0]}>
+      <planeGeometry args={[19.8, 21.8]} />
+      <meshStandardMaterial color="#38203e" metalness={0.28} roughness={0.34} emissive="#28112f" emissiveIntensity={0.35} />
+    </mesh>
+    {/* luminous floor inlay */}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.06, 0]}><ringGeometry args={[5.8, 5.88, 96]} /><meshBasicMaterial color="#d99bda" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.055, 0]}><ringGeometry args={[8.6, 8.68, 96]} /><meshBasicMaterial color="#8f79c9" transparent opacity={0.8} /></mesh>
+    {/* side and back walls */}
+    <mesh position={[-10.85, 4, 0]}><boxGeometry args={[0.3, 8, 24]} /><meshStandardMaterial color="#30203c" metalness={0.28} roughness={0.5} /></mesh>
+    <mesh position={[10.85, 4, 0]}><boxGeometry args={[0.3, 8, 24]} /><meshStandardMaterial color="#30203c" metalness={0.28} roughness={0.5} /></mesh>
+    <mesh position={[0, 4, -11.85]}><boxGeometry args={[22, 8, 0.35]} /><meshStandardMaterial color="#3b2446" metalness={0.3} roughness={0.46} /></mesh>
+    <mesh position={[0, 7.95, 0]}><boxGeometry args={[22, 0.25, 24]} /><meshStandardMaterial color="#160f22" metalness={0.3} roughness={0.52} /></mesh>
+    {/* wall panel details */}
+    {[-8.8, -6.2, 6.2, 8.8].map((x) => <group key={x} position={[x, 3.8, -11.62]}>
+      <mesh><boxGeometry args={[1.35, 5.8, 0.12]} /><meshStandardMaterial color="#68446d" metalness={0.55} roughness={0.3} /></mesh>
+      <mesh position={[0, 0, 0.075]}><boxGeometry args={[1.12, 5.55, 0.035]} /><meshStandardMaterial color="#26182f" /></mesh>
+      <pointLight position={[0, 1.5, 0.5]} color="#dba4ff" intensity={1.1} distance={3.5} />
+    </group>)}
+    {/* exactly two prominent framed memories */}
+    <BeginningPhotoFrame x={-3.35} src={photos[0]} number={1} />
+    <BeginningPhotoFrame x={3.35} src={photos[1]} number={2} />
+    {/* tall side columns and warm sconces */}
+    {[-9.7, 9.7].map((x) => <group key={x} position={[x, 0, -3.2]}>
+      <mesh position={[0, 3.2, 0]}><cylinderGeometry args={[0.22, 0.3, 6.4, 24]} /><meshStandardMaterial color="#68436e" metalness={0.72} roughness={0.24} /></mesh>
+      <mesh position={[0, 6.45, 0]}><torusGeometry args={[0.34, 0.07, 12, 40]} /><meshStandardMaterial color="#f0ce91" emissive="#d995ff" emissiveIntensity={1.4} /></mesh>
+      <pointLight position={[0, 4.6, 0.5]} color="#f2aeda" intensity={5} distance={8} />
+    </group>)}
+    {/* floating chandelier and heart centerpiece */}
+    <group ref={chandelier} position={[0, 6.65, -2.5]}>
+      <mesh><torusGeometry args={[1.45, 0.055, 12, 80]} /><meshStandardMaterial color="#e9c47f" metalness={0.86} roughness={0.18} emissive="#9b5cae" emissiveIntensity={0.65} /></mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.95, 0.035, 10, 64]} /><meshBasicMaterial color="#ffd9f2" /></mesh>
+      <mesh position={[0, -0.12, 0]}><octahedronGeometry args={[0.34, 2]} /><meshStandardMaterial color="#ff9bd3" emissive="#ff4cae" emissiveIntensity={2.4} /></mesh>
+      {Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return <mesh key={i} position={[Math.cos(a) * 1.42, -0.38, Math.sin(a) * 1.42]}><sphereGeometry args={[0.09, 16, 16]} /><meshStandardMaterial color="#ffe7b4" emissive="#ffb7e4" emissiveIntensity={1.8} /></mesh>; })}
+      <pointLight position={[0, -0.5, 0]} color="#ffb7e8" intensity={12} distance={12} />
+    </group>
+    <Text position={[0, 5.55, -11.55]} fontSize={0.46} color="#ffe7f5" anchorX="center" letterSpacing={0.14}>THE BEGINNING</Text>
+    <Text position={[0, 5.05, -11.54]} fontSize={0.17} color="#d8b9e9" anchorX="center" letterSpacing={0.12}>EVERY FOREVER STARTS SOMEWHERE</Text>
+    <pointLight position={[0, 6.5, 1]} color="#b987ff" intensity={8} distance={18} />
+    <pointLight position={[-6, 3.5, 2]} color="#ff9fce" intensity={5} distance={13} />
+    <pointLight position={[6, 3.5, 2]} color="#9e9aff" intensity={5} distance={13} />
+    <Sparkles count={95} scale={[18, 6, 20]} size={2} speed={0.28} color="#f5d6ff" />
+  </group>;
+}
+
 function World({ activeRoom, photos, joystick }: { activeRoom: number; photos: string[]; joystick: React.MutableRefObject<{ x: number; y: number }> }) {
   const visiblePhotos = useMemo(() => photos.slice(0, 5), [photos]);
   return <>
@@ -293,13 +352,16 @@ function World({ activeRoom, photos, joystick }: { activeRoom: number; photos: s
     <ambientLight intensity={0.62}/><hemisphereLight args={['#b9a3ff', '#12091e', 0.8]}/>
     <pointLight position={[0, 8, 0]} intensity={38} color="#a96cff" distance={34}/><pointLight position={[-9, 4, -5]} intensity={20} color="#ff7fc7" distance={18}/><pointLight position={[9, 4, -5]} intensity={20} color="#729cff" distance={18}/>
     <Stars radius={75} depth={50} count={3600} factor={3.5} saturation={0.45} fade speed={0.45}/><Sparkles count={150} scale={[28, 12, 28]} size={2.2} speed={0.25} color="#d9c0ff"/>
-    <Architecture/>
-    {activeRoom === 0 && <><EntranceRoom/><group><BeginningPhotoFrame index={1} src={photos[0]} position={[-4.15, 2.15, -3.2]}/><BeginningPhotoFrame index={2} src={photos[1]} position={[4.15, 2.15, -3.2]}/></group></>}
-    {roomPositions.map((position, i) => <Portal key={roomLabels[i]} position={[position[0], 2.25, position[2] - (i === 0 ? 5.8 : 0)]} label={roomLabels[i]} color={roomColors[i]} active={activeRoom === i}/>)}
-    {activeRoom === 1 && visiblePhotos.map((src, i) => <MemoryFrame key={`${i}-${src.slice(0, 24)}`} src={src} index={i} total={visiblePhotos.length}/>) }
-    <Float speed={1.1} rotationIntensity={0.45} floatIntensity={0.7}><mesh position={[-4.2, 4.1, -5]}><icosahedronGeometry args={[0.58, 1]}/><meshStandardMaterial color="#a77ad8" emissive="#673c9b" emissiveIntensity={1.6} metalness={0.5}/></mesh></Float>
-    <Float speed={1.4} rotationIntensity={0.5} floatIntensity={0.75}><mesh position={[4.8, 3.7, 4]}><dodecahedronGeometry args={[0.55, 0]}/><meshStandardMaterial color="#d77fb5" emissive="#7b326b" emissiveIntensity={1.5}/></mesh></Float>
-    <Float speed={0.8} rotationIntensity={0.25} floatIntensity={0.6}><mesh position={[0, 5.6, -9]}><octahedronGeometry args={[0.65, 0]}/><meshStandardMaterial color="#88aaff" emissive="#385aaf" emissiveIntensity={1.5}/></mesh></Float>
+    {activeRoom === 0 ? <BeginningRoom photos={visiblePhotos} /> : <>
+      <Architecture/>
+      {roomPositions.map((position, i) => <Portal key={roomLabels[i]} position={[position[0], 2.25, position[2] - (i === 0 ? 5.8 : 0)]} label={roomLabels[i]} color={roomColors[i]} active={activeRoom === i}/>)}
+      {activeRoom === 1 && visiblePhotos.map((src, i) => <MemoryFrame key={`${i}-${src.slice(0, 24)}`} src={src} index={i} total={visiblePhotos.length}/>) }
+    </>}
+    {activeRoom !== 0 && <>
+      <Float speed={1.1} rotationIntensity={0.45} floatIntensity={0.7}><mesh position={[-4.2, 4.1, -5]}><icosahedronGeometry args={[0.58, 1]}/><meshStandardMaterial color="#a77ad8" emissive="#673c9b" emissiveIntensity={1.6} metalness={0.5}/></mesh></Float>
+      <Float speed={1.4} rotationIntensity={0.5} floatIntensity={0.75}><mesh position={[4.8, 3.7, 4]}><dodecahedronGeometry args={[0.55, 0]}/><meshStandardMaterial color="#d77fb5" emissive="#7b326b" emissiveIntensity={1.5}/></mesh></Float>
+      <Float speed={0.8} rotationIntensity={0.25} floatIntensity={0.6}><mesh position={[0, 5.6, -9]}><octahedronGeometry args={[0.65, 0]}/><meshStandardMaterial color="#88aaff" emissive="#385aaf" emissiveIntensity={1.5}/></mesh></Float>
+    </>}
     <Couple activeRoom={activeRoom} joystick={joystick}/>
   </>;
 }
