@@ -86,9 +86,14 @@ function RoyalCharacter({ type }: { type: 'prince' | 'princess' }) {
 
 function Couple({ activeRoom }: { activeRoom: number }) {
   const group = useRef<THREE.Group>(null);
+  const leftArm = useRef<THREE.Group>(null);
+  const rightArm = useRef<THREE.Group>(null);
+  const leftLeg = useRef<THREE.Group>(null);
+  const rightLeg = useRef<THREE.Group>(null);
   const keys = useRef<Record<string, boolean>>({});
   const target = useRef(new THREE.Vector3(...roomPositions[activeRoom]));
   const cameraTarget = useRef(new THREE.Vector3());
+  const clock = useRef(0);
   useEffect(() => {
     const down = (e: KeyboardEvent) => { const key = e.key.toLowerCase(); if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(key)) { keys.current[key] = true; if (key.startsWith('arrow')) e.preventDefault(); } };
     const up = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = false; };
@@ -99,9 +104,9 @@ function Couple({ activeRoom }: { activeRoom: number }) {
   useFrame(({ camera }, delta) => {
     if (!group.current) return;
     const k = keys.current;
-    const moving = k.w || k.s || k.a || k.d || k.arrowup || k.arrowdown || k.arrowleft || k.arrowright;
+    const moving = !!(k.w || k.s || k.a || k.d || k.arrowup || k.arrowdown || k.arrowleft || k.arrowright);
     if (moving) {
-      const speed = 3.4 * delta;
+      const speed = 3.2 * delta;
       if (k.w || k.arrowup) group.current.position.z -= speed;
       if (k.s || k.arrowdown) group.current.position.z += speed;
       if (k.a || k.arrowleft) group.current.position.x -= speed;
@@ -109,19 +114,56 @@ function Couple({ activeRoom }: { activeRoom: number }) {
       group.current.position.x = THREE.MathUtils.clamp(group.current.position.x, -10, 10);
       group.current.position.z = THREE.MathUtils.clamp(group.current.position.z, -9, 9);
     } else {
-      group.current.position.x = THREE.MathUtils.damp(group.current.position.x, target.current.x, 1.15, delta);
-      group.current.position.z = THREE.MathUtils.damp(group.current.position.z, target.current.z, 1.15, delta);
+      const dx = target.current.x - group.current.position.x;
+      const dz = target.current.z - group.current.position.z;
+      group.current.position.x = THREE.MathUtils.damp(group.current.position.x, target.current.x, 1.25, delta);
+      group.current.position.z = THREE.MathUtils.damp(group.current.position.z, target.current.z, 1.25, delta);
+      if (Math.abs(dx) + Math.abs(dz) > 0.025) group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, Math.atan2(dx, -dz), 2.5, delta);
     }
-    group.current.position.y = 0.04 + Math.sin(performance.now() * 0.002) * 0.025;
-    cameraTarget.current.set(group.current.position.x, 4.2, group.current.position.z + 9.8);
-    camera.position.lerp(cameraTarget.current, 1 - Math.exp(-1.7 * delta));
-    camera.lookAt(group.current.position.x, 1.25, group.current.position.z - 1.9);
+    const isWalking = moving || Math.hypot(target.current.x-group.current.position.x, target.current.z-group.current.position.z) > 0.12;
+    clock.current += delta * (isWalking ? 8.5 : 1.8);
+    const swing = isWalking ? Math.sin(clock.current) * 0.48 : Math.sin(clock.current) * 0.025;
+    if (leftArm.current) leftArm.current.rotation.x = -swing * 0.7 - 0.08;
+    if (rightArm.current) rightArm.current.rotation.x = swing * 0.7 - 0.08;
+    if (leftLeg.current) leftLeg.current.rotation.x = swing;
+    if (rightLeg.current) rightLeg.current.rotation.x = -swing;
+    group.current.position.y = 0.025 + (isWalking ? Math.abs(Math.sin(clock.current*2))*0.045 : Math.sin(performance.now()*0.0015)*0.018);
+    cameraTarget.current.set(group.current.position.x, 4.0, group.current.position.z + 9.2);
+    camera.position.lerp(cameraTarget.current, 1 - Math.exp(-1.8 * delta));
+    camera.lookAt(group.current.position.x, 1.25, group.current.position.z - 1.6);
   });
-  return <group ref={group} position={[0, 0, -1]}>
-    <group position={[-0.48, 0, 0]}><RoyalCharacter type="prince"/></group>
-    <group position={[0.48, 0, 0]}><RoyalCharacter type="princess"/></group>
-    <Text position={[0, 2.55, 0]} fontSize={0.2} color="#ffe5f5" anchorX="center">YOU + ME</Text>
-    <pointLight position={[0, 2, 0.5]} color="#f4b8ff" intensity={2.2} distance={4}/>
+  return <group ref={group} position={[0,0,-1]}>
+    {/* One female explorer: flowing burgundy gown, long hair and a delicate tiara */}
+    <group position={[0,0,0]}>
+      {/* gown silhouette */}
+      <mesh position={[0,0.77,0]} castShadow><cylinderGeometry args={[0.19,0.62,1.18,40,1,false]}/><meshStandardMaterial color="#70264f" roughness={0.72}/></mesh>
+      <mesh position={[0,1.18,0]} castShadow><capsuleGeometry args={[0.205,0.32,8,20]}/><meshStandardMaterial color="#8e315f" roughness={0.62}/></mesh>
+      <mesh position={[0,1.18,0.205]}><boxGeometry args={[0.075,0.58,0.025]}/><meshStandardMaterial color="#e8c47c" metalness={0.65} roughness={0.3}/></mesh>
+      {/* neck and face */}
+      <mesh position={[0,1.48,0]}><cylinderGeometry args={[0.075,0.085,0.19,20]}/><meshStandardMaterial color="#d99b78"/></mesh>
+      <mesh position={[0,1.76,0]} castShadow><sphereGeometry args={[0.245,32,32]}/><meshStandardMaterial color="#d99b78" roughness={0.78}/></mesh>
+      {/* long dark hair and back fall */}
+      <mesh position={[0,1.88,-0.085]} scale={[1.04,1.12,0.95]}><sphereGeometry args={[0.25,28,24]}/><meshStandardMaterial color="#241522" roughness={0.88}/></mesh>
+      <mesh position={[0,1.48,-0.13]}><capsuleGeometry args={[0.13,0.63,8,16]}/><meshStandardMaterial color="#241522" roughness={0.9}/></mesh>
+      <mesh position={[-0.205,1.66,0.03]} rotation={[0,0,-0.08]}><capsuleGeometry args={[0.045,0.38,6,10]}/><meshStandardMaterial color="#241522"/></mesh>
+      <mesh position={[0.205,1.66,0.03]} rotation={[0,0,0.08]}><capsuleGeometry args={[0.045,0.38,6,10]}/><meshStandardMaterial color="#241522"/></mesh>
+      {/* eyes, brows and smile */}
+      {[-0.09,0.09].map((x)=><React.Fragment key={x}><mesh position={[x,1.79,0.222]}><sphereGeometry args={[0.022,12,12]}/><meshBasicMaterial color="#211521"/></mesh><mesh position={[x,1.835,0.218]}><boxGeometry args={[0.06,0.012,0.012]}/><meshBasicMaterial color="#39202d"/></mesh></React.Fragment>)}
+      <mesh position={[0,1.685,0.236]}><torusGeometry args={[0.035,0.006,6,16,Math.PI]}/><meshBasicMaterial color="#8d3d52"/></mesh>
+      {/* tiara */}
+      <mesh position={[0,2.015,0.015]}><torusGeometry args={[0.16,0.018,8,32,Math.PI]}/><meshStandardMaterial color="#e9c77e" metalness={0.8} roughness={0.22}/></mesh>
+      <mesh position={[0,2.08,0.015]}><octahedronGeometry args={[0.055,1]}/><meshStandardMaterial color="#f3d6ff" emissive="#bd7bff" emissiveIntensity={0.8}/></mesh>
+      {/* arms */}
+      <group ref={leftArm} position={[-0.25,1.28,0]}><mesh position={[0,-0.22,0]} rotation={[0,0,-0.12]}><capsuleGeometry args={[0.065,0.38,6,12]}/><meshStandardMaterial color="#d99b78"/></mesh><mesh position={[0,-0.47,0]}><sphereGeometry args={[0.065,12,12]}/><meshStandardMaterial color="#d99b78"/></mesh></group>
+      <group ref={rightArm} position={[0.25,1.28,0]}><mesh position={[0,-0.22,0]} rotation={[0,0,0.12]}><capsuleGeometry args={[0.065,0.38,6,12]}/><meshStandardMaterial color="#d99b78"/></mesh><mesh position={[0,-0.47,0]}><sphereGeometry args={[0.065,12,12]}/><meshStandardMaterial color="#d99b78"/></mesh></group>
+      {/* shoes and legs visible beneath gown hem */}
+      <group ref={leftLeg} position={[-0.17,0.27,0]}><mesh position={[0,-0.06,0]}><capsuleGeometry args={[0.075,0.28,6,10]}/><meshStandardMaterial color="#e8d7e4"/></mesh><mesh position={[0,-0.22,0.08]}><boxGeometry args={[0.13,0.07,0.24]}/><meshStandardMaterial color="#d9b36d" metalness={0.4}/></mesh></group>
+      <group ref={rightLeg} position={[0.17,0.27,0]}><mesh position={[0,-0.06,0]}><capsuleGeometry args={[0.075,0.28,6,10]}/><meshStandardMaterial color="#e8d7e4"/></mesh><mesh position={[0,-0.22,0.08]}><boxGeometry args={[0.13,0.07,0.24]}/><meshStandardMaterial color="#d9b36d" metalness={0.4}/></mesh></group>
+      {/* waist jewellery */}
+      <mesh position={[0,0.98,0.205]}><torusGeometry args={[0.19,0.018,8,40]}/><meshStandardMaterial color="#e8c47c" metalness={0.8}/></mesh>
+    </group>
+    <Text position={[0,2.35,0]} fontSize={0.17} color="#ffe5f5" anchorX="center">YOUR STORY</Text>
+    <pointLight position={[0,2,0.5]} color="#f4b8ff" intensity={1.8} distance={4}/>
   </group>;
 }
 
